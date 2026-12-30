@@ -118,31 +118,11 @@ function isAuthorized(request, apiKey) {
   );
 }
 
-function getForwardedHeaders(headers) {
-  const hopByHopHeaders = new Set([
-    'connection',
-    'keep-alive',
-    'proxy-authenticate',
-    'proxy-authorization',
-    'te',
-    'trailer',
-    'transfer-encoding',
-    'upgrade',
-    'host',
-    'content-length',
-    'expect',
-    'x-api-key',
-  ]);
-  const connectionHeader = headers.connection;
-  if (typeof connectionHeader === 'string') {
-    for (const name of connectionHeader.split(',')) {
-      hopByHopHeaders.add(name.trim().toLowerCase());
-    }
-  }
-
-  return Object.fromEntries(
-    Object.entries(headers).filter(([name]) => !hopByHopHeaders.has(name.toLowerCase())),
-  );
+function getForwardedHeaders() {
+  return {
+    'user-agent': 'GTFS-Importer/1.0',
+    accept: '*/*',
+  };
 }
 
 async function handleProxyRequest(request, response, apiKey, allowedDomains) {
@@ -216,7 +196,7 @@ async function handleProxyRequest(request, response, apiKey, allowedDomains) {
     {
       agent,
       method: request.method,
-      headers: getForwardedHeaders(request.headers),
+      headers: getForwardedHeaders(),
     },
     (upstreamResponse) => {
       const responseHeaders = { ...upstreamResponse.headers };
